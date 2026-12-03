@@ -88,6 +88,9 @@ to docs, or any other relevant information.
   but change for calls after a workflow reset point (#3238).
 - Client request metrics (`temporal_long_request_latency` etc.) now always carry the `update_name` tag (default
   `none`), fixing Prometheus tag-key conflicts when Workflow Updates are used (#3210).
+- The test server now logs a warning when it fails a workflow task because of an invalid command.
+  Search attribute and Nexus operation validation failures were previously recorded only in the
+  workflow history, which left them invisible when debugging tests (#1767).
 
 ## [1.41.1] - 2026-11-16
 
