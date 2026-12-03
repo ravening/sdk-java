@@ -506,6 +506,13 @@ class TestWorkflowMutableStateImpl implements TestWorkflowMutableState {
             CommandVerifier.InvalidCommandResult invalidCommandResult =
                 commandVerifier.verifyCommand(ctx, command);
             if (invalidCommandResult != null) {
+              log.warn(
+                  "Failing workflow task of {} with cause {} because of invalid {} command: {}",
+                  ctx.getExecutionId(),
+                  ProtoEnumNameUtils.uniqueToSimplifiedName(
+                      invalidCommandResult.getWorkflowTaskFailedCause()),
+                  ProtoEnumNameUtils.uniqueToSimplifiedName(command.getCommandType()),
+                  invalidCommandResult.getClientException().getMessage());
               failWorkflowTaskWithAReason(
                   invalidCommandResult.getWorkflowTaskFailedCause(),
                   invalidCommandResult.getEventAttributesFailure(),
