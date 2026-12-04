@@ -79,6 +79,7 @@ public class TestWorkflowExtension
   private static final String NEXUS_ENDPOINT_KEY = "nexusEndpoint";
 
   private final WorkerOptions workerOptions;
+  private final String taskQueue;
   private final WorkflowClientOptions workflowClientOptions;
   private final ActivityClientOptions activityClientOptions;
   private final WorkerFactoryOptions workerFactoryOptions;
@@ -100,6 +101,7 @@ public class TestWorkflowExtension
 
   private TestWorkflowExtension(Builder builder) {
     workerOptions = builder.workerOptions;
+    taskQueue = builder.taskQueue;
     if (builder.workflowClientOptions != null) {
       workflowClientOptions = builder.workflowClientOptions;
     } else {
@@ -213,8 +215,7 @@ public class TestWorkflowExtension
             : TestWorkflowEnvironment.newInstance(testEnvironmentOptions);
 
     try {
-      String taskQueue =
-          String.format("WorkflowTest-%s-%s", context.getDisplayName(), context.getUniqueId());
+      String taskQueue = resolveTaskQueue(context);
       String nexusEndpointName = String.format("WorkflowTestNexusEndpoint-%s", UUID.randomUUID());
       boolean createNexusEndpoint =
           !doNotSetupNexusEndpoint && nexusServiceImplementations.length > 0;
@@ -307,6 +308,13 @@ public class TestWorkflowExtension
     getStore(context).put(NEXUS_ENDPOINT_KEY, endpoint);
   }
 
+  private String resolveTaskQueue(ExtensionContext context) {
+    if (taskQueue != null) {
+      return taskQueue;
+    }
+    return String.format("WorkflowTest-%s-%s", context.getDisplayName(), context.getUniqueId());
+  }
+
   private WorkflowOptions getWorkflowOptions(ExtensionContext context) {
     return getStore(context).get(WORKFLOW_OPTIONS_KEY, WorkflowOptions.class);
   }
@@ -327,6 +335,7 @@ public class TestWorkflowExtension
     private static final Object[] NO_NEXUS_SERVICES = new Object[0];
 
     private WorkerOptions workerOptions = WorkerOptions.getDefaultInstance();
+    private String taskQueue;
     private WorkflowClientOptions workflowClientOptions;
     private ActivityClientOptions activityClientOptions;
     private WorkerFactoryOptions workerFactoryOptions;
@@ -354,6 +363,18 @@ public class TestWorkflowExtension
      */
     public Builder setWorkerOptions(WorkerOptions options) {
       this.workerOptions = options;
+      return this;
+    }
+
+    /**
+     * Set the task queue name of the worker created for the test. By default, a unique task queue
+     * name is generated for each test method.
+     *
+     * <p>The name is also used for the {@link WorkflowOptions} the extension injects into test
+     * methods and for the Nexus endpoint created for registered Nexus services.
+     */
+    public Builder setWorkerTaskQueue(String taskQueue) {
+      this.taskQueue = taskQueue;
       return this;
     }
 
