@@ -66,6 +66,9 @@ to docs, or any other relevant information.
   Uploads skip objects that already exist and never overwrite them, buckets can be chosen per
   payload, and downloads are verified against their SHA-256 hash. The Google client adapter runs
   calls on its own thread pool or on an application-supplied executor.
+- `TestWorkflowExtension.Builder.setWorkerTaskQueue` pins the task queue of the worker the extension
+  creates instead of generating a unique name per test method. The name also applies to the injected
+  `WorkflowOptions` (#2063).
 
 ### Changed
 - Updated Cloud API bindings to v0.27.0, including opt-in user group memberships, projects,
